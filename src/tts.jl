@@ -233,7 +233,7 @@ let
 
     function progress_tts_stream(async::Bool; enginename::String=tts(), streamname::String=TTS_DEFAULT_STREAM)
         while !_stop_progresser && is_playing_tts(enginename=enginename, streamname=streamname)
-            Time.sleep(TTS_PROGRESS_INTERVAL)
+            sleep(TTS_PROGRESS_INTERVAL) # NOTE: we use the task-yielding Julia sleep (in contrast to the thread-parking Python Time.sleep) in order to allow the scheduler to service other tasks on the interactive thread (which is shared with, e.g., the REPL).
             if async yield() end
         end
     end
@@ -241,7 +241,7 @@ let
     function start_progresser(async::Bool; enginename::String=tts(), streamname::String=TTS_DEFAULT_STREAM)
         if async
             if isnothing(_progresser) || !istaskstarted(_progresser) || istaskdone(_progresser)
-                _progresser = Threads.@spawn progress_tts_stream(async; enginename=enginename, streamname=streamname) #NOTE: currently only a single progresser is required.
+                _progresser = Threads.@spawn :interactive progress_tts_stream(async; enginename=enginename, streamname=streamname) #NOTE: currently only a single progresser is required. The interactive thread pool is pinned to the main thread, which is where the Python interpreter (and its thread-bound objects, e.g. of Tkinter/Tcl) expects to be serviced from.
                 @debug "Progresser started for TTS engine $enginename and stream $streamname: $(_progresser)."
             end
         else
