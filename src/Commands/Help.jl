@@ -12,7 +12,7 @@ module Help
 
 using ..JustSayIt.API
 import ..JustSayIt: command, command_names, pretty_cmd_string, PyKey
-using ..JustSayIt: next_token #TODO: remove this import after reimplementation
+using ..JustSayIt: next_token, recognizer, noises, reset_all, UNKNOWN_TOKEN #TODO: remove this import after reimplementation
 public help
 
 
@@ -25,7 +25,17 @@ const COMMANDS_KEYWORDS = Dict(LANG.DE    => "kommandos",
 "Show help for your commands or a spoken command or module."
 function help()
     valid_input = [COMMANDS_KEYWORDS[default_language()], command_names()...]
-    keyword = next_token(valid_input; ignore_unknown=false)
+    keyword_recognizer = recognizer(valid_input, noises())
+    keyword = next_token(keyword_recognizer, noises(); restart_recognition=true, ignore_unknown=false) #NOTE: the restart makes the freshly created keyword recognizer re-take the audio of the already consumed tokens (its grammar contains them as prefix).
+    while (keyword != "") && (keyword ∉ valid_input) && any(startswith.(valid_input, keyword)) #NOTE: multi-word command names (e.g. "page up") require more than one token to be accumulated as search keyword.
+        token = next_token(keyword_recognizer, noises(); ignore_unknown=false)
+        if token == UNKNOWN_TOKEN # For increased recognition security, ignore the current word group if the unknown token was obtained as search keyword (achieved by doing a full reset).
+            reset_all()
+            keyword = ""
+        else
+            keyword = keyword * " " * token
+        end
+    end
     help(keyword)
 end
 
