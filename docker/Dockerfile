@@ -6,11 +6,13 @@
 # docker build -t justsayit-registration-env docker/
 #
 # Essentials only: OS generation (Ubuntu 26.04 LTS "resolute"), apt essentials (ca-certificates,
-# curl, git, passwd, sudo, xauth, xvfb), and the two Julia versions (1.11.9 and 1.12.7, the
-# lowest and highest compatible with JustSayIt's [compat] julia = "1.11 - 1.12") installed via
-# juliaup, exactly as the registration process's AutoMerge machinery installs them for its
-# import checks (juliaup channels), with 1.11.9 (where the registration failure occurred) as
-# the default channel - the plain `julia` resolves to it; 1.12.7 is available via `julia +1.12.7`.
+# curl, git, passwd, sudo, xauth, xvfb, and the C build toolchain that the source builds of the
+# Python wheels in JustSayIt's dependency chain require), and the three Julia versions 
+# (1.11.9 and 1.12.7, the versions the registration process's AutoMerge machinery installs
+# for its import checks, plus 1.13, the newest stable Julia version, under which the JustSayIt
+# unit tests currently fail in CI while passing under 1.11 and 1.12) installed via juliaup,
+# with 1.11.9 (where the registration failure occurred) as the default channel - the plain
+# `julia` resolves to it; 1.12.7 is available via `julia +1.12.7` and 1.13 via `julia +1.13`.
 #
 # Deliberately absent (the freshness): the X tools (xset/xrandr), any conda or python
 # environment, and any Julia package depot - only the Julia versions themselves are preinstalled
@@ -30,9 +32,13 @@ ARG JULIAUP_TRIPLET=x86_64-unknown-linux-musl
 # The apt essentials that the runner image provides (the runner's jobs run as a non-root
 # `runner` user with passwordless sudo; xvfb provides xvfb-run, under which the registration
 # process's import check runs). passwd provides useradd for the runner user setup below.
+# build-essential provides the C/C++ toolchain and the libc kernel headers that the source
+# builds of the Python wheels in JustSayIt's dependency chain require (the runner image's
+# jobs pull exactly these in for such builds).
 # Deliberately NOT installed: x11-utils / x11-xserver-utils (the X tools are installed by
 # JustSayIt's build step at Pkg.add time), python3 and anything conda-related.
 RUN apt-get update && apt-get install -y --no-install-recommends \
+        build-essential \
         ca-certificates \
         curl \
         git \
@@ -67,9 +73,11 @@ ENV LANG=C.UTF-8
 ENV PATH="/opt/hostedtoolcache/juliaup:${PATH}"
 
 # Julia 1.11.9 and 1.12.7, installed via juliaup exactly as the registration process's
-# AutoMerge machinery installs them for its import checks, with 1.11.9 (where the registration
-# failure occurred) as the default channel - the plain `julia` resolves to it; 1.12.7 is
-# available via `julia +1.12.7`. The versions land in the juliaup depot (~/.julia/juliaup),
-# from where the `julia` launcher dispatches to the default channel's version.
-RUN juliaup add 1.11.9 1.12.7 \
+# AutoMerge machinery installs them for its import checks, plus 1.13, the newest stable
+# Julia version, under which the JustSayIt unit tests currently fail in CI - 1.11.9
+# (where the registration failure occurred) remains the default channel - the plain
+# `julia` resolves to it; 1.12.7 is available via `julia +1.12.7` and 1.13 via
+# `julia +1.13`. The versions land in the juliaup depot (~/.julia/juliaup), from where
+# the `julia` launcher dispatches to the default channel's version.
+RUN juliaup add 1.11.9 1.12.7 1.13 \
     && juliaup default 1.11.9
