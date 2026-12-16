@@ -23,15 +23,17 @@ const COMMANDS_KEYWORDS = Dict(LANG.DE    => "kommandos",
                                )
 
 "Show help for your commands or a spoken command or module."
-function help()
+function help(; timeout::Float64=10.0)
     valid_input = [COMMANDS_KEYWORDS[default_language()], command_names()...]
     keyword_recognizer = recognizer(valid_input, noises())
-    keyword = next_token(keyword_recognizer, noises(); restart_recognition=true, ignore_unknown=false) #NOTE: the restart makes the freshly created keyword recognizer re-take the audio of the already consumed tokens (its grammar contains them as prefix).
+    keyword = next_token(keyword_recognizer, noises(); timeout=timeout, restart_recognition=true, ignore_unknown=false) #NOTE: the restart makes the freshly created keyword recognizer re-take the audio of the already consumed tokens (its grammar contains them as prefix).
     while (keyword != "") && (keyword ∉ valid_input) && any(startswith.(valid_input, keyword)) #NOTE: multi-word command names (e.g. "page up") require more than one token to be accumulated as search keyword.
-        token = next_token(keyword_recognizer, noises(); ignore_unknown=false)
+        token = next_token(keyword_recognizer, noises(); timeout=timeout, ignore_unknown=false)
         if token == UNKNOWN_TOKEN # For increased recognition security, ignore the current word group if the unknown token was obtained as search keyword (achieved by doing a full reset).
             reset_all()
             keyword = ""
+        elseif token == "" # An empty token means that no completion was recognized before the timeout - search with the keywords recognized so far.
+            break
         else
             keyword = keyword * " " * token
         end
