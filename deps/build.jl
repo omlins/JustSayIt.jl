@@ -43,7 +43,7 @@ else
     ## command-line tools at import time on Linux - without them it raises SystemExit, which
     ## kills the importing process. Install them when absent; non-interactive sudo (-n) is
     ## deliberate, as a build step must never block on a password prompt.
-    if Sys.islinux() && (Sys.which("xset") === nothing || Sys.which("xrandr") === nothing)
+    if Sys.islinux() && get(ENV, "JSI_USE_PYTHON", "1") == "1" && (Sys.which("xset") === nothing || Sys.which("xrandr") === nothing)
         try
             run(`sudo -n apt-get update -qq`)
             run(`sudo -n apt-get install -y x11-utils x11-xserver-utils`)  # xset / xrandr
