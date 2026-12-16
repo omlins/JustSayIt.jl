@@ -28,7 +28,7 @@ function __init__()
         copy!(Vosk,        pyimport_pip("vosk"))
         copy!(Sounddevice, pyimport_pip("sounddevice"; dependencies=["portaudio"]))
         copy!(Wave,        pyimport("wave"))
-        copy!(Scipy,       pyimport_pip("scipy"))
+        copy!(Scipy,       pyimport_pip("scipy"; modulename_pip="scipy==1.17.1")) # NOTE: the scipy version pinned here must match the one later required by realtimestt (see the RealtimeTTS install further down).
         copy!(Numpy,       pyimport_pip("numpy"))
         copy!(Time,        pyimport("time"))
         copy!(Zipfile,     pyimport("zipfile"))
