@@ -174,10 +174,6 @@ was resolved with — if the mounted repository's `Manifest.toml` originates fro
 version than the one you run (e.g. resolved under 1.13, run with `+1.11.9`), delete it in
 a scratch copy of the repository first, so that Pkg resolves it fresh.
 
-(As of this writing, the unit tests pass under all three Julia versions; under 1.13, the
-`@test_logs` tests in `test/Commands/test_Help.jl` are deactivated due to a hang under
-investigation — see the comments there.)
-
 ## Common notes
 
 - The shell scripts (`build.sh`, `run.sh`) are committed without the executable bit (file
