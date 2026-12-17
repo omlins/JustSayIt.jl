@@ -125,9 +125,12 @@ jobs:
         with:
           prefix: ${{ matrix.prefix }}
       - uses: julia-actions/julia-processcoverage@v1
-      - uses: codecov/codecov-action@v6
+      - uses: codecov/codecov-action@v7
         with:
           files: lcov.info
+          flags: cpu
+          token: ${{ secrets.CODECOV_TOKEN }} # NOTE: for pull requests from forks, the upload is done tokenless.
+          fail_ci_if_error: false
       # - uses: julia-actions/julia-uploadcoveralls@v1
       #   env:
       #     COVERALLS_TOKEN: ${{ secrets.COVERALLS_TOKEN }}

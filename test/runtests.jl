@@ -3,7 +3,7 @@ push!(LOAD_PATH, "../src")
 excludedfiles = [ "test_excluded.jl"];
 
 function runtests()
-    exename      = Base.julia_cmd()
+    juliacmd  = Base.julia_cmd() # NOTE: julia_cmd() forwards the options of this process (e.g. --code-coverage and --check-bounds set by Pkg.test) to the test processes.
     testdir      = pwd()
     projectdir   = joinpath(testdir, "test", "test_toml")
     istest(f)    = endswith(f, ".jl") && startswith(basename(f), "test_")
@@ -21,7 +21,7 @@ function runtests()
             continue
         end
         try
-            run(`$exename --project=$projectdir -O3 --startup-file=no $(joinpath(testdir, f))`)
+            run(`$juliacmd --project=$projectdir -O3 --startup-file=no $(joinpath(testdir, f))`)
         catch ex
             nfail += 1
         end
