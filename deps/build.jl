@@ -57,13 +57,16 @@ else
     ## On Windows, Julia's test process cannot spawn conda.exe or pip.exe ("could not spawn
     ## ... EBADF/ENOTSUP"), so the installation of missing Python modules at JustSayIt's
     ## import time fails there before it can even begin: everything JustSayIt needs must be
-    ## installed ahead of time in this build process instead. The native dependencies of the
-    ## Python modules are installed with Conda first, the pip packages themselves afterwards,
-    ## so that the import in the test process is served entirely from the installed
-    ## environment.
+    ## installed ahead of time in this build process instead. The native dependency of the
+    ## Python modules without a self-contained Windows wheel is installed with Conda first,
+    ## the pip packages themselves afterwards, so that the import in the test process is
+    ## served entirely from the installed environment. Note that the audio I/O modules
+    ## (sounddevice, PyAudio) ship the PortAudio library inside their Windows wheels, so that
+    ## they need no Conda package at all - and conda-forge provides no pyaudio package for
+    ## Windows to begin with.
     if Sys.iswindows()
         Conda.pip_interop(true)
-        Conda.add(["ffmpeg", "pyaudio"]; channel="conda-forge")             # Native dependencies of JustSayIt's Python modules
+        Conda.add(["ffmpeg"]; channel="conda-forge")                       # Native dependency of JustSayIt's Python modules
         Conda.pip("install", ["vosk", "sounddevice", "scipy", "numpy", "pynput", "unidecode", "pywinctl", "ollama", "RealtimeSTT", "realtimetts[system, kokoro]"])
     end
 end
