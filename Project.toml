@@ -16,7 +16,7 @@ PromptingTools = "670122d1-24a8-4d70-bfce-740807c42192"
 PyCall = "438e738f-606a-5dbb-bf0a-cddfbfd45ab0"
 
 [compat]
-Conda = "1.7"
+Conda = "1.10.4"
 DefaultApplication = "1"
 JSON = "0.21"
 MacroTools = "0.5"
